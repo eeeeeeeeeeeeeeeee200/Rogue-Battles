@@ -17,96 +17,23 @@ local battleSystem = require(rS.Systems.BattleSystem)
 local dataSystem = require(rS.Systems.DataSystem)
 local inventorySystem = require(rS.Systems.InvSystem)
 local debris = game:GetService("Debris")
-local ShardTemplate = rS:WaitForChild("Templates"):WaitForChild("EmberShardPickup")
-local visualSystem = require(game.ReplicatedStorage:WaitForChild("Systems"):WaitForChild("VisualSystem"))
-local itemsData = require(game.ReplicatedStorage:WaitForChild("Data"):WaitForChild("ItemsData"))
-local chestData = require(game.ReplicatedStorage:WaitForChild("Data"):WaitForChild("ChestData"))
+local visualSystem = require(rS:WaitForChild("Systems"):WaitForChild("VisualSystem"))
+local itemsData = require(rS:WaitForChild("Data"):WaitForChild("ItemsData"))
+local chestData = require(rS:WaitForChild("Data"):WaitForChild("ChestData"))
 
 -- bindable event -- dude rooms sizes are so bad to do uhh
-local event = game.ReplicatedStorage.Events.DungeonSpawnerEvent
-local battleEvent = game.ReplicatedStorage.Events.startBattleServer
-local updateUI = game.ReplicatedStorage.Events.UpdateUI
+local event = rS.Events.DungeonSpawnerEvent
+local battleEvent = rS.Events.startBattleServer
+local updateUI = rS.Events.UpdateUI
 
-local function spawnEmberShards(spawnpos, floor)
 
+local function spawnChest(room, floor, chestName)
 	local shardMulti = floor
-	local amount = 0
-
 	if floor >= 5 then
 		-- if they are at or above floor 5 then multiply random shard by 7 instead of floor number, so the max shards from a chest is 210
 		shardMulti = 7
 	end
-	-- might need balancing lol....
-	amount = math.random(5,30) * shardMulti
-
-	local shardDrop = ShardTemplate:Clone()
-	shardDrop:SetAttribute("Amount", amount)
-
-
-	local bgui = Instance.new("BillboardGui")
-	bgui.Name = "ShardDisplay"
-	bgui.Size = UDim2.new(3, 0, 0.75, 0)
-	bgui.Adornee = shardDrop
-	bgui.ExtentsOffset = Vector3.new(0, 1.5, 0)
-	bgui.AlwaysOnTop = true
-
-	local label = Instance.new("TextLabel")
-	label.Parent = bgui
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.new(1, 0, 1, 0)
-	label.Text = tostring(amount) .. " ES"
-	label.TextColor3 = Color3.new(1, 0.560784, 0.0235294)
-	label.TextScaled = true
-	label.TextStrokeTransparency = 0
-
-
-	bgui.Parent = shardDrop
-
-	local newSize
-	local newColor
-
-	if amount < 100 then
-		newSize = Vector3.new(0.8, 0.8, 0.8)
-		newColor = Color3.fromRGB(255, 141, 10)
-	elseif amount < 1000 then
-		newSize = Vector3.new(1, 1, 1)
-		newColor = Color3.fromRGB(255, 85, 0)
-	elseif amount < 5001 then
-		newSize = Vector3.new(1.2, 1.2, 1.2)
-		newColor = Color3.fromRGB(255, 67, 42)
-	else
-		newSize = Vector3.new(1.4, 1.4, 1.4)
-		newColor = Color3.fromRGB(170, 0, 0)
-	end
-
-	shardDrop.Size = newSize
-	shardDrop.Color = newColor
-	shardDrop:PivotTo(spawnpos * CFrame.new(1, 0, 0))
-	shardDrop.Parent = workspace
-
-
-	local clickDetector = Instance.new("ClickDetector")
-	clickDetector.MaxActivationDistance = 10
-	clickDetector.Parent = shardDrop
-
-	clickDetector.MouseClick:Connect(function(clickingPlayer)
-		local targetData = dataSystem.getData(clickingPlayer)
-		if targetData then
-			local targetSlot = targetData.LastSlot
-			local shardAmount = shardDrop:GetAttribute("Amount")
-			targetData.Slots[targetSlot].EmberShards += shardAmount
-			updateUI:FireClient(clickingPlayer, "Init", targetData)
-			shardDrop:Destroy()
-		end
-	end)
-
-	debris:AddItem(shardDrop, 120)
-end
-
-
-local function spawnChest(room, floor, chestName)
-	chestData.SpawnChest(chestName, room.RoomSize:GetPivot() - Vector3.new(0,0.5,0), room) -- pass name, pivot and parent
-	spawnEmberShards(room.RoomSize:GetPivot() - Vector3.new(0,0.5,0), floor)
+	chestData.SpawnChest(chestName, room.Floor:GetPivot() + Vector3.new(0,4.6,0), room, shardMulti) -- pass name, pivot and parent and multi for shards( 0 = no shards)
 end
 local healPerRace = { -- negative is heal positive is damage
 	["None"] = -10,
@@ -168,7 +95,7 @@ local specialRooms = { -- what rooms can be in each floor of the pillar
 }
 
 local specialRoomSetups = { -- idk if ill need more than just the pivot yet so its a table
-	["extraChest"] = {pivot = Vector3.new(0,0,0), func = spawnChest, arg = "BasaltChest", noModel = true}, -- should be functional now
+	["extraChest"] = {pivot = Vector3.new(0,-5,0), func = spawnChest, arg = "BasaltChest", noModel = true}, -- should be functional now
 	["weaponry"] = {pivot = Vector3.new(0,8,0)}, -- done
 	["healer"] = {pivot = Vector3.new(0,4.5,0), func = setupHealer}, -- pretty much done
 	["sigil"] = {pivot = Vector3.new(0,12,0)}, -- wip
@@ -422,8 +349,8 @@ local function spawnDungeon(player, floor)
 		elseif typeOfRoom == "SpecialRoom" then -- spawn special room models
 			local pickedRoom = pickSpecialRoom(floor)
 			local setup = specialRoomSetups[pickedRoom]
-			local model = game.ServerStorage.Rooms[pickedRoom]:Clone()
 			if not setup.noModel then -- use no model if you dont want the model to spawn idk
+				local model = game.ServerStorage.Rooms[pickedRoom]:Clone()
 				local target = (room:GetPivot() + setup.pivot).Position
 				model:PivotTo(CFrame.new(target) * model:GetPivot().Rotation)
 				model.Parent = room

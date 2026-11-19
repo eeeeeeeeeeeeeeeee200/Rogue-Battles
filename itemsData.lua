@@ -3,6 +3,7 @@ local inventoryModule = require(rS.Systems.InvSystem)
 local damageEvent = rS.Events.DamageEvent
 local dataFunction = rS.bindableFunctions.dataFunction
 local visualSystem = require(rS.Systems.VisualSystem)
+local debris = game:GetService("Debris")
 
 local Players = game:GetService("Players")
 
@@ -37,74 +38,72 @@ local function removeGem(instanceModel, gem)
 end
 
 function itemsData.SpawnItemDrop(droppedItem, spawnCFrame)
-		local templateName = string.lower(string.gsub(droppedItem, " ", ""))
-		local template = game.ReplicatedStorage.Templates:FindFirstChild(templateName)
-		if not template then 
-			warn("Template " .. templateName .. " not found")
-			return 
+	local templateName = string.lower(string.gsub(droppedItem, " ", ""))
+	local template = game.ReplicatedStorage.Templates:FindFirstChild(templateName)
+	if not template then 
+		warn("Template " .. templateName .. " not found")
+		return 
+	end
+
+	local drop = template:Clone()
+	local rotation = CFrame.Angles(0, 0, math.rad(-90))
+
+	drop:PivotTo(spawnCFrame * CFrame.new(-1,0,0))
+	drop.Parent = workspace
+
+	local hitbox = Instance.new("Part")
+	hitbox.Name = "ClickHitbox"
+	hitbox.Transparency = 1
+	hitbox.CanCollide = false
+	hitbox.Massless = true
+
+	local skip = false
+
+	if drop:IsA("Model") then
+		local orientation, size = drop:GetBoundingBox()
+		hitbox.Size = size
+		hitbox.CFrame = orientation
+	else
+		hitbox.Size = drop.Size
+		hitbox.CFrame = drop.CFrame
+		skip = true
+	end
+	if skip	== false then
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = hitbox
+		weld.Part1 = drop:IsA("Model") and (drop.PrimaryPart or drop:FindFirstChildWhichIsA("BasePart")) or drop
+		weld.Parent = hitbox
+		hitbox.Parent = drop
+	end
+
+	local cd = Instance.new("ClickDetector")
+	cd.MaxActivationDistance = 10
+	if skip == true then
+		cd.Parent = drop
+	else
+		cd.Parent = hitbox
+	end
+
+	local clicked = false
+	cd.MouseClick:Connect(function(clickingPlayer)
+		if clicked then return end
+
+
+
+		clicked = true
+
+		local added = inventoryModule.AddItem(clickingPlayer, droppedItem, 1)
+		if added then
+			debris:AddItem(drop, 0)
 		end
-
-		local drop = template:Clone()
-		local rotation = CFrame.Angles(0, 0, math.rad(-90))
-
-		drop:PivotTo(spawnCFrame * CFrame.new(-1,0,0))
-		drop.Parent = workspace
-
-		local hitbox = Instance.new("Part")
-		hitbox.Name = "ClickHitbox"
-		hitbox.Transparency = 1
-		hitbox.CanCollide = false
-		hitbox.Massless = true
-
-		local skip = false
-
-		if drop:IsA("Model") then
-			local orientation, size = drop:GetBoundingBox()
-			hitbox.Size = size
-			hitbox.CFrame = orientation
-		else
-			hitbox.Size = drop.Size
-			hitbox.CFrame = drop.CFrame
-			skip = true
-		end
-		if skip	== false then
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = hitbox
-			weld.Part1 = drop:IsA("Model") and (drop.PrimaryPart or drop:FindFirstChildWhichIsA("BasePart")) or drop
-			weld.Parent = hitbox
-			hitbox.Parent = drop
-		end
-
-		local cd = Instance.new("ClickDetector")
-		cd.MaxActivationDistance = 10
-		if skip == true then
-			cd.Parent = drop
-		else
-			cd.Parent = hitbox
-		end
-
-		local clicked = false
-		cd.MouseClick:Connect(function(clickingPlayer)
-			if clicked then return end
-
-
-
-			clicked = true
-
-			local added = inventorySystem.AddItem(clickingPlayer, droppedItem, 1)
-			if added then
-				debris:AddItem(drop, 0)
-			end
-		end)
-
-		debris:AddItem(drop, 120) 
-		chest:Destroy()
 	end)
+
+	debris:AddItem(drop, 120) 
 end
 
 function itemsData.coconutwater(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
-	
+
 	if instanceData.CurrentBattle then
 		instanceData.Energy = math.min(instanceData.Energy + 2, instanceData.MaxEnergy)
 	end
@@ -119,7 +118,7 @@ end
 
 function itemsData.energypotion(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
-	
+
 	if instanceData.CurrentBattle then
 		instanceData.Energy = math.min(instanceData.Energy + 4, instanceData.MaxEnergy)
 		return true
@@ -133,7 +132,7 @@ function itemsData.darkpotion(instanceModel)
 	if instanceData.CurrentBattle and instanceData.Health > 10 then
 		local instanceProfile = dataFunction:Invoke(instanceModel, "GetCombatProfile")
 		local inBattleData = instanceProfile.InBattleData
-		
+
 		damageEvent:Fire(instanceModel, 10)
 		local found = false
 		for _, currentEffect in ipairs(inBattleData.Effects) do
@@ -146,7 +145,7 @@ function itemsData.darkpotion(instanceModel)
 
 		if found then return end
 		table.insert(inBattleData.Effects, {name = "DarkPotion", duration = 3})
-		
+
 		return true
 	end
 	return false
@@ -160,7 +159,7 @@ end
 function itemsData.corruptedflask(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
 	if instanceData.CurrentBattle then
-	return false
+		return false
 	else
 		if instanceData.Gender == "Male" then
 			instanceData.Gender = "Female"
@@ -168,7 +167,7 @@ function itemsData.corruptedflask(instanceModel)
 			instanceData.Gender = "Male"
 		end
 		visualSystem.rerollHair(instanceModel, "Hair")
-	return true
+		return true
 	end
 end
 
@@ -245,7 +244,7 @@ end
 function itemsData.tanzanite(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
 	if instanceData.Race ~= "Gemling" or instanceData.CurrentBattle then return false end
-	
+
 	local freeGemSlots = 0
 	for i = 1, 4 do 
 		if instanceData.Gems["Slot" .. i].gem == "None" then 
@@ -315,11 +314,11 @@ end
 function itemsData.poweredrelic(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
 	if instanceData.CurrentBattle or instanceData.EntityType ~= "Player" then return end
-	
+
 	local player = Players:GetPlayerFromCharacter(instanceModel)
 	local equipmentSystem = require(rS.Systems.EquipmentSystem)
 	local success = equipmentSystem.equipItem(instanceData, "Powered Relic", player, "Relic")
-	
+
 	return success or false
 end
 
@@ -327,21 +326,21 @@ function itemsData.boulderbodyrelic(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
 	if instanceData.CurrentBattle or instanceData.EntityType ~= "Player" then return end
 	local player = Players:GetPlayerFromCharacter(instanceModel)
-	
+
 	local equipmentSystem = require(rS.Systems.EquipmentSystem)
 	local success = equipmentSystem.equipItem(instanceData, "Boulder Body Relic", player, "Relic")
-	
+
 	return success or false
 end
 
 function itemsData.waterscroll(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
-	
+
 	if instanceData.EntityType == "NPC" then table.insert(instanceData.Attacks, "Water Pistol") return end
-	
+
 	local attackName = "Water Pistol"
 	if instanceData.Attacks[attackName] then return false end
-	
+
 	local attackCount = 0
 	for _ in pairs(instanceData.Attacks) do attackCount += 1 end
 	instanceData.Attacks[attackName] = {
@@ -349,7 +348,7 @@ function itemsData.waterscroll(instanceModel)
 		equipped = false,
 		useable = true
 	}
-	
+
 	return true
 end
 
@@ -384,7 +383,7 @@ function itemsData.healingscroll(instanceModel)
 
 	-- if they have both moves
 	if instanceData.Attacks["Heal"] and instanceData.Attacks["Self Heal"] then return false end
-	
+
 	local attackName = "SelfHeal"
 	if instanceData.Attacks[attackName] then attackName = "Heal" end
 

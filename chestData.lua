@@ -1,12 +1,18 @@
 local chestData = {}
-local itemsData = game.ReplicatedStorage.Data.ItemsData
+local rS = game:GetService("ReplicatedStorage")
+local itemsData = require(rS.Data.ItemsData)
+local ShardTemplate = rS:WaitForChild("Templates"):WaitForChild("EmberShardPickup")
+local dataSystem = require(rS.Systems.DataSystem)
+local debris = game:GetService("Debris")
+local updateUI = rS.Events.UpdateUI
+
 
 local idToItem = {
 	[1] = "Onyx",
 	[2] = "Fire Scroll",
 	[3] = "Tanzonite",
 	[4] = "Black Rock",
-	
+
 }
 
 
@@ -19,7 +25,7 @@ chestData.Chests = {
 			[4] =  40,
 		},
 	},
-    ["BasaltRelicChest"] = {
+	["BasaltRelicChest"] = {
 		["Drops"] = {
 			[1] =  40,
 			[2] =  20,
@@ -27,8 +33,7 @@ chestData.Chests = {
 		},
 	},
 }
-
-function chestData.pickItem = function(chest)
+function chestData.PickItem(chest)
 	local chestTable = chestData.Chests[chest]
 	local rng = math.random(1,100)
 	local chestDrops = chestTable.Drops
@@ -41,7 +46,78 @@ function chestData.pickItem = function(chest)
 	end
 end
 
-function chestData.SpawnChest = function(chest, cFrame, father)
+function chestData.SpawnEmberShards(spawnpos, multi)
+	if not multi or not spawnpos or multi >= 0 then print("no multi found " .. multi)return end
+	local amount = 0
+
+	-- might need balancing lol....
+	amount = math.random(5,30) * multi
+
+	local shardDrop = ShardTemplate:Clone()
+	shardDrop:SetAttribute("Amount", amount)
+
+
+	local bgui = Instance.new("BillboardGui")
+	bgui.Name = "ShardDisplay"
+	bgui.Size = UDim2.new(3, 0, 0.75, 0)
+	bgui.Adornee = shardDrop
+	bgui.ExtentsOffset = Vector3.new(0, 1.5, 0)
+	bgui.AlwaysOnTop = true
+
+	local label = Instance.new("TextLabel")
+	label.Parent = bgui
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.Text = tostring(amount) .. " ES"
+	label.TextColor3 = Color3.new(1, 0.560784, 0.0235294)
+	label.TextScaled = true
+	label.TextStrokeTransparency = 0
+
+
+	bgui.Parent = shardDrop
+
+	local newSize
+	local newColor
+
+	if amount < 100 then
+		newSize = Vector3.new(0.8, 0.8, 0.8)
+		newColor = Color3.fromRGB(255, 141, 10)
+	elseif amount < 1000 then
+		newSize = Vector3.new(1, 1, 1)
+		newColor = Color3.fromRGB(255, 85, 0)
+	elseif amount < 5001 then
+		newSize = Vector3.new(1.2, 1.2, 1.2)
+		newColor = Color3.fromRGB(255, 67, 42)
+	else
+		newSize = Vector3.new(1.4, 1.4, 1.4)
+		newColor = Color3.fromRGB(170, 0, 0)
+	end
+
+	shardDrop.Size = newSize
+	shardDrop.Color = newColor
+	shardDrop:PivotTo(spawnpos * CFrame.new(1, 0, 0))
+	shardDrop.Parent = workspace
+
+
+	local clickDetector = Instance.new("ClickDetector")
+	clickDetector.MaxActivationDistance = 10
+	clickDetector.Parent = shardDrop
+
+	clickDetector.MouseClick:Connect(function(clickingPlayer)
+		local targetData = dataSystem.getData(clickingPlayer)
+		if targetData then
+			local targetSlot = targetData.LastSlot
+			local shardAmount = shardDrop:GetAttribute("Amount")
+			targetData.Slots[targetSlot].EmberShards += shardAmount
+			updateUI:FireClient(clickingPlayer, "Init", targetData)
+			shardDrop:Destroy()
+		end
+	end)
+
+	debris:AddItem(shardDrop, 120)
+end
+
+function chestData.SpawnChest(chest, cFrame, father, multi)
 	local item = chestData.PickItem(chest)
 	local chest = game.ReplicatedStorage.Templates:FindFirstChild(chest):Clone()
 	chest:PivotTo(cFrame)
@@ -49,7 +125,9 @@ function chestData.SpawnChest = function(chest, cFrame, father)
 	if not chest:FindFirstChild("ClickDetector") then local c = Instance.new("ClickDetector") c.Parent = chest end
 	chest.ClickDetector.MouseClick:Connect(function(clicker)
 		task.wait(1)
-		itemsData.SpawnItemDrop(item)
+		chest:Destroy()
+		itemsData.SpawnItemDrop(item, cFrame)
+		chestData.SpawnEmberShards(cFrame, multi)
 	end)
 end
 
