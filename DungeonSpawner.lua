@@ -20,6 +20,7 @@ local debris = game:GetService("Debris")
 local visualSystem = require(rS:WaitForChild("Systems"):WaitForChild("VisualSystem"))
 local itemsData = require(rS:WaitForChild("Data"):WaitForChild("ItemsData"))
 local chestData = require(rS:WaitForChild("Data"):WaitForChild("ChestData"))
+local tweenService = game:GetService("TweenService")
 
 -- bindable event -- dude rooms sizes are so bad to do uhh
 local event = rS.Events.DungeonSpawnerEvent
@@ -98,7 +99,7 @@ local specialRoomSetups = { -- idk if ill need more than just the pivot yet so i
 	["extraChest"] = {pivot = Vector3.new(0,-5,0), func = spawnChest, arg = "BasaltChest", noModel = true}, -- should be functional now
 	["weaponry"] = {pivot = Vector3.new(0,8,0)}, -- done
 	["healer"] = {pivot = Vector3.new(0,4.5,0), func = setupHealer}, -- pretty much done
-	["sigil"] = {pivot = Vector3.new(0,12,0)}, -- wip
+	["sigil"] = {pivot = Vector3.new(0,12,0)}, -- done
 	["relic"] = {pivot = Vector3.new(0,0,0), func = spawnChest, arg = "BasaltRelicChest"}, -- needs diferent drops added
 	["puzzle"] = {pivot = Vector3.new(0,0,0)}, -- not done, rewards 2 or 3 better chests maybe idk but hard or maybe a perm buff for the pillar
 }
@@ -313,9 +314,16 @@ local function spawnDungeon(player, floor)
 		local typeOfRoom = a:GetAttribute("RoomType")
 		room = game.ServerStorage.Rooms[roomname]:Clone()
 		a:Clone().Parent = room
-		if typeOfRoom == "StartingRoom" then startingRoomModel = room end
+		if typeOfRoom == "StartingRoom" then startingRoomModel = room 
+			local obelisk = game.ServerStorage.Rooms.ObeliskRed:Clone()
+			obelisk:PivotTo(room:GetPivot() + Vector3.new(0,1,0))
+			obelisk.Parent = room
+			local info = TweenInfo.new(20, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1)
+			local goal = {Rotation = Vector3.new(0,360,0)}
+			local tweeniest = tweenService:Create(obelisk,info, goal)
+			tweeniest:Play()
+		end
 		room.Parent = workspace.DungeonRooms
-
 		room:PivotTo(CFrame.new(
 			(roomposition.X * cellysize) + dungeonSpawnLocation.X, -- brother why does it only work properly when you multiply them both by y but not if you use z or x as youd think it should be
 			dungeonSpawnLocation.Y, 
@@ -326,10 +334,15 @@ local function spawnDungeon(player, floor)
 		elseif typeOfRoom == "StairsRoom" then -- more like teleporter now
 			local obelisk = game.ServerStorage.Rooms.ObeliskBlue:Clone()
 			obelisk:PivotTo(room:GetPivot() + Vector3.new(0,1,0))
+			local info = TweenInfo.new(20, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1)
+			local goal = {Rotation = Vector3.new(0,360,0)}
+			local tweeniest = tweenService:Create(obelisk,info, goal)
+			tweeniest:Play()
 			obelisk.Touched:Connect(function(hit)
 				local plr = game.Players:GetPlayerFromCharacter(hit.Parent)
 				if plr then
 					spawnDungeon(plr, floor + 1)
+					obelisk:Destroy()
 				end
 			end)
 			obelisk.Parent = room
@@ -362,6 +375,9 @@ local function spawnDungeon(player, floor)
 	for i, v in pairs(playersToTP) do 
 		v.Character.HumanoidRootPart.Anchored = false 
 		v.Character:PivotTo(tp + Vector3.new(0,3,0))
+		local slotData = require(v.Character:FindFirstChild("InstanceData"))
+		slotData.InCombat = true
+		updateUI:FireClient(v, slotData)
 	end
 end
 

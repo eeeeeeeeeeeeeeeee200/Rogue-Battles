@@ -682,7 +682,7 @@ function battleSystem.calculateDamage(attacker, defender, attackName)
 			scalingAdd = scalingAdd,
 			magicAdd = magicAdd,
 			energyCost = usedEnergy
-		} 
+		}
 		damage = handlerFunction(attacker, defender, attackSpecs)
 	else
 		damage = (baseDamage + scalingAdd + magicAdd) * elementalMulti * weaponMulti * attackerData.DamageMulti
@@ -700,12 +700,12 @@ end
 
 function battleSystem.damageInstance(defender, damage, attackerInstance)
 	if not defender or defender.CurrentBattle then return end
-	
+
 	local finalDefender = defender
 	-- since this doesnt have attackData and only damage this seems to not be possible without some refactoring, should be fine..
 	-- local selfAttack = attackData.targetNumber == 0 or attacker == defender
-	if defender.GuardedBy ~= nil then -- and not selfAttack then
-		finalDefender = defender.GuardedBy
+	if defender.InBattleData.GuardedBy ~= nil then -- and not selfAttack then  EXTRA FIXED GUARD NOT WORKING!!!!!!!!!!
+		finalDefender = defender.InBattleData.GuardedBy -- like bro it checked inbattledata here correctly but not for the if defender.guardedby :Sob: 
 	end
 
 	local defenderInstance = finalDefender.Instance
@@ -717,17 +717,17 @@ function battleSystem.damageInstance(defender, damage, attackerInstance)
 	local defenderData = require(defenderInstance.InstanceData)
 	if defenderData.Health <= 0 then return end
 	if damage >= 1 then
-    local shadowDodge = defenderData.ShadowDodge or 0
+		local shadowDodge = defenderData.ShadowDodge or 0
 
-	local negMulti = ((shadowDodge + 1) / 2) * 0.07
+		local negMulti = ((shadowDodge + 1) / 2) * 0.07
 
-	  local shadowDodgeRng = (shadowDodge * 10) * (1 - negMulti) -- shadow dodge is value times 10, so 1 = 10% chance, then it gets multiplied by a negative, great thanks
-    if math.random(1,100) <= shadowDodgeRng then
-        damage = 0
-        visualSystem.shadowDodgeAnim(defenderInstance)
-    end
-end
-    visualSystem.showDamageText(defenderInstance.PrimaryPart, damage)
+		local shadowDodgeRng = (shadowDodge * 10) * (1 - negMulti) -- shadow dodge is value times 10, so 1 = 10% chance, then it gets multiplied by a negative, great thanks
+		if math.random(1,100) <= shadowDodgeRng then
+			damage = 0
+			visualSystem.shadowDodgeAnim(defenderInstance)
+		end
+	end
+	visualSystem.showDamageText(defenderInstance.PrimaryPart, damage)
 	defenderData.Health = math.clamp(defenderData.Health - damage, 0, defenderData.MaxHealth)
 
 	battleSystem.triggerPaEfOfType(finalDefender, "onDeath") -- passives themselves check if you have 0 hp before trying anything, so we can run this anyways i think
@@ -821,8 +821,8 @@ function battleSystem.AttackAction(attacker, defender, attackNameSpaced)
 	end
 
 	local finalDefender = defender
-	if defender.GuardedBy ~= nil and not selfAttack then
-		finalDefender = defender.GuardedBy
+	if defender.InBattleData.GuardedBy ~= nil and not selfAttack then
+		finalDefender = defender.InBattleData.GuardedBy
 	end
 
 	local defenderInstance = finalDefender.Instance
