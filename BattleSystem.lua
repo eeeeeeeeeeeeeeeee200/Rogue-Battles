@@ -729,7 +729,7 @@ function battleSystem.damageInstance(defender, damage, attackerInstance)
 	end
 	visualSystem.showDamageText(defenderInstance.PrimaryPart, damage)
 	defenderData.Health = math.clamp(defenderData.Health - damage, 0, defenderData.MaxHealth)
-
+    defenderData.Energy -= 1 -- needs to account for energy shield, rn just removes 1
 	battleSystem.triggerPaEfOfType(finalDefender, "onDeath") -- passives themselves check if you have 0 hp before trying anything, so we can run this anyways i think
 
 
