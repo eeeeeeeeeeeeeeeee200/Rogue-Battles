@@ -577,7 +577,23 @@ dialogueRemote.OnServerEvent:Connect(function(player, requestType, extraArg)
 			end,
 		}
 		startBattleEvent:Fire(player, battleInfo)
-		
+
+	elseif requestType == "ThreeWayBattleTest" then
+		local enemyList1 = {battleSystem.createEnemy("Duster")}
+		local enemyList2 = {battleSystem.createEnemy("Agres")}
+		local battleInfo = {
+			useParty = true,
+			combatState = false, -- for now :smilingimp:
+			otherParty = enemyList1,
+			thirdParty = enemyList2, -- heh
+			party1TP = vector3.new(-393, 66.875, 427.66),
+			party2TP = vector3.new(-393, 66.875, 411.66),
+			party3TP = vector3.new(-383, 66.875, 418.66), -- heh
+			onBattleEnd = function(battleSession, reason)
+			if reason then print(reason) end
+			end,
+		}
+
 	elseif requestType == "Agres_Battle" then
 		local enemyList = {battleSystem.createEnemy("Agres")}
 		local battleInfo = {
@@ -602,6 +618,16 @@ dialogueRemote.OnServerEvent:Connect(function(player, requestType, extraArg)
     elseif requestType == "FlogesSubrace" then
         subraceSystem.ApplySubrace(slotData, "Ignited", player)
 		
+	elseif requestType == "DungeonLeaver" then
+		local playerParty = battleSystem.getPlayerParty(player)
+		if not playerParty then return end
+		for i, v in pairs(playerParty) do
+			if not v then continue end
+            v:PivotTo(CFrame.new(0,10,0)) -- placeholder until i go in studio and pick a position to tp to
+			local vSlotData = require(v:FindFirstChild("InstanceData"))
+			vSlotData.InCombat = false
+        end
+
 	elseif requestType == "StartLabRun" then
 		if dialogueDatas["LabRunStarted"] then
 			sendMessage(player, "There's already a party in!")

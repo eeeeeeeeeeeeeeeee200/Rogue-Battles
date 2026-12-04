@@ -33,7 +33,7 @@ local joinPart = rS.Templates.JoinBattlePart
 local bossMusicEvent = rS.Events.BossMusicEvent
 local call = game.ServerScriptService:WaitForChild("CallBiomeEvent")
 
-local killEnemyCounts = {"Barbarian"}
+local killEnemyCounts = {"Barbarian"} -- for kill quest
 
 local bossesNames = {}
 
@@ -289,6 +289,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 	local battleId = "Battle_" .. startPlayer.UserId
 
 	local otherParty = battleData.otherParty
+	local party3 = battleData.thirdParty
 	if not otherParty or #otherParty == 0 then
 		otherParty = {battleSystem.createEnemy("WaterElemental")}
 		battleData.otherParty = otherParty
@@ -306,7 +307,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		)
 		local finalPos = CFrame.new(startPartyTp) * CFrameMatrix * CFrame.new(0, 0, 15)
 
-		local raycastParams = RaycastParams.new()
+		local raycastParams = RaycastParams.new() -- whybdoes it raycast here if i made a funxtion to raycast? uhmm ill fix eventually
 		raycastParams.FilterType = Enum.RaycastFilterType.Exclude
 		raycastParams.FilterDescendantsInstances = {startPlayer.Character}
 
@@ -319,13 +320,16 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		battleData.party2TP = finalPos.Position
 	end
 
+	local partiese = {"party1", "party2"}
+	if party3 then partiese = {"party1", "party2", "party3"} end
+
 	local battleSession = {
 		battleData = battleData,
 		Participants = {},
 		CurrentTurn = 1,
 		party1 = startParty,
 		party2 = otherParty,
-		parties = {"party1", "party2"},
+		parties = partiese,
 		InactiveTurns = 0,
 		battleId = battleId,
 		Indexs = {},
@@ -337,12 +341,15 @@ function battleSystem.setupBattle(startPlayer, battleData)
 
 	local startPartyTp = battleData.party1TP or startParty[1].PrimaryPart.Position
 	local otherPartyTp = battleData.party2TP or otherParty[1].PrimaryPart.Position
+	local thirdPartyTp = battleData.party3TP or thirdParty[1].PrimaryPart.Position
 
 	local startPartyOffset = -((#startParty - 1) * 5)/2
 	local otherPartyOffset = -((#otherParty - 1) * 5)/2
+	local thirdPartyOffset = -((#thirdParty - 1) * 5)/2 --uhh
 
-	local startPartyLookAt = CFrame.lookAt(startPartyTp, otherPartyTp).Rotation
+	local startPartyLookAt = CFrame.lookAt(startPartyTp, otherPartyTp).Rotation -- figure out this for 3 ways later
 	local otherPartyLookAt = CFrame.lookAt(otherPartyTp, startPartyTp).Rotation
+	local thirdPartyLookAt = CFrame.lookAt(thirdPartyTp, startPartyTp).Rotation
 
 	for i, participant in ipairs(startParty) do
 		local participantData = require(participant.InstanceData)
@@ -354,7 +361,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		local _, yRotation, zRotation = newCFrame:ToOrientation()
 		participant:PivotTo(CFrame.new(newPos) * CFrame.Angles(0, yRotation, zRotation))
 		if not battleData.party1TP then
-			raycast(participant)
+			raycast(participant) -- here it uses it...
 		end
 
 		battleSystem.addParticipant(battleId, participant, "party1")
@@ -369,7 +376,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		if not participantData or participantData.CurrentBattle then continue end
 
 		local xOffset = otherPartyOffset + (i - 1) * 5
-		local newCFrame = CFrame.new(otherPartyTp) * otherPartyLookAt * CFrame.new(xOffset, 0, 0)
+		local newCFrame = CFrame.new(otherPartyTp) * thirdPartyLookAt * CFrame.new(xOffset, 0, 0)
 		local newPos = newCFrame.Position
 		local _, yRotation, zRotation = newCFrame:ToOrientation()
 		participant:PivotTo(CFrame.new(newPos) * CFrame.Angles(0, yRotation, zRotation))
@@ -379,6 +386,24 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		battleSystem.addParticipant(battleId, participant, "party2")
 	end
 
+	for i, participant in ipairs(thirdParty) do -- copy paste sucks in codespace and i wasnt writting allat so ill fix formatting on pc
+				if type(participant) == "string" then
+							participant = battleSystem.createEnemy(participant)
+									end
+
+											local participantData = require(participant.InstanceData)
+													if not participantData or participantData.CurrentBattle then continue end
+
+															local xOffset = thirdPartyOffset + (i - 1) * 5
+																	local newCFrame = CFrame.new(thirdPartyTp) * thirdPartyLookAt * CFrame.new(xOffset, 0, 0)
+																			local newPos = newCFrame.Position
+																					local _, yRotation, zRotation = newCFrame:ToOrientation()
+																							participant:PivotTo(CFrame.new(newPos) * CFrame.Angles(0, yRotation, zRotation))
+																									if not battleData.party3TP then
+																												raycast(participant)
+																														end
+																																battleSystem.addParticipant(battleId, participant, "party3")
+																																	end
 	if battleData.onBattleStart then battleData.onBattleStart(battleSession) end
 	battleSystem.playMusicForParticipants(battleSession)
 

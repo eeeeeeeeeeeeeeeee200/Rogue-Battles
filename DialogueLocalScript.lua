@@ -299,6 +299,8 @@ local function displayStep(stepNumber)
 		elseif currentDialogueId == "Clein" and stepNumber == 2 then
 			DialogueEvent:FireServer("CleinQuest")
 			
+		elseif currentDialogueId == "DungeonLeaver" and stepNumber == 2 then
+			DialogueEvent:FireServer("DungeonLeaver")
 		
 			
 		-- rex quest start

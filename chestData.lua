@@ -118,6 +118,7 @@ function chestData.SpawnEmberShards(spawnpos, multi)
 end
 
 function chestData.SpawnChest(chest, cFrame, father, multi)
+	if not chest or not cFrame or not father then return end -- i had forgotten to add the safeguard here heh
 	local item = chestData.PickItem(chest)
 	local chest = game.ReplicatedStorage.Templates:FindFirstChild(chest):Clone()
 	chest:PivotTo(cFrame)
@@ -132,3 +133,5 @@ function chestData.SpawnChest(chest, cFrame, father, multi)
 end
 
 return chestData
+
+-- why wont the damn clock show a single number atleast a 0 bro and in the dashboard theres 0 time from today too like what do i even do at this point so rn im typing this to see if any damn minutes appear because im going crazy mane i cant have my pc but i cant have the damn codespace either i guess like please bro comeon workkkk i ran so many terminal commands already and and bro please comeon ughhhhhhhhh has it even been a minute yet maybe i type too fast yk this reminds me of that one time my phone lagged so my messages got sent one after the other rral quick and zeteysa went like smt smt my fingers fast typing allat also the clock icon still has NOTHING brother please comeon maybe comments dont count or something idk damn bro

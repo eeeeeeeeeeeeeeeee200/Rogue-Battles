@@ -2900,7 +2900,7 @@ NPCDialogue.Dialogues = {
 
 	["DungeonLeaver"] = {
         {
-			Text = "Would you like to leave?",
+			Text = "Would you like to leave? (Leaving will cause you and all party members to leave.)",
 			Replies = {
 				{ Text = "Leave.", Next = 2},
 				{ Text = "Stay", Next = 3}
