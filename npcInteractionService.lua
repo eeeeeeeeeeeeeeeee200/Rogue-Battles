@@ -393,7 +393,6 @@ dialogueRemote.OnServerEvent:Connect(function(player, requestType, extraArg)
 		fadeIn.Completed:Wait()
 
 		if player.Character then
-			print("teleporting")
 			player.Character:PivotTo(backfromisland) 
 		end
 
@@ -585,12 +584,12 @@ dialogueRemote.OnServerEvent:Connect(function(player, requestType, extraArg)
 			useParty = true,
 			combatState = false, -- for now :smilingimp:
 			otherParty = enemyList1,
-			thirdParty = enemyList2, -- heh
+			thirdParty = enemyList2, -- heh, no idea if thisll work
 			party1TP = vector3.new(-393, 66.875, 427.66),
 			party2TP = vector3.new(-393, 66.875, 411.66),
 			party3TP = vector3.new(-383, 66.875, 418.66), -- heh
 			onBattleEnd = function(battleSession, reason)
-			if reason then print(reason) end
+			if reason then print("the result of the battle is: " .. reason) end
 			end,
 		}
 
@@ -626,6 +625,7 @@ dialogueRemote.OnServerEvent:Connect(function(player, requestType, extraArg)
             v:PivotTo(CFrame.new(0,10,0)) -- placeholder until i go in studio and pick a position to tp to
 			local vSlotData = require(v:FindFirstChild("InstanceData"))
 			vSlotData.InCombat = false
+			updateUI:FireClient(slotData) -- i dont remember what i should pass to this but like walterver
         end
 
 	elseif requestType == "StartLabRun" then

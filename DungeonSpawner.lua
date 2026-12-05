@@ -133,8 +133,8 @@ local function pickRoomType(number, room, floor)
 		-- not just 3
 		if floor ~= 10 then
 			room:SetAttribute("RoomType", "StairsRoom")
-		elseif floor == 10 then
-			room:SetAttribute("RoomType", "BossRoom")
+		elseif floor == 7 then
+			room:SetAttribute("RoomType", "BossRoom") -- heh
 		end
 	elseif number == cells / 2 then
 		-- maybe for a boss or smt
@@ -188,7 +188,7 @@ local function addcell(cellnumber, floor)
 	end
 end
 
-local function setupBattle(room, boss)
+local function setupBattle(room)
 	local touchPart = Instance.new("Part")
 	touchPart.Size = Vector3.new(40,40,40)
 	touchPart.CanCollide = false
@@ -204,16 +204,11 @@ local function setupBattle(room, boss)
 				debounce = true
 				touchPart.CanTouch = false
 				local enemyList = {}
-				if boss then
-					local enemy = battleSystem.createEnemy("Karli")
-					table.insert(enemyList, enemy)
-				else
 					local enemyNameList = encounterData.getEnemies(100, "FirePillar")
 
 					for _, enemyName in ipairs(enemyNameList) do
 						table.insert(enemyList, battleSystem.createEnemy(enemyName))
 					end
-				end
 				battleEvent:Fire(hitPlayer, {useParty = false, otherParty = enemyList})
 				debris:AddItem(touchPart, 10)
 			end
@@ -330,7 +325,7 @@ local function spawnDungeon(player, floor)
 			(roomposition.Z * cellysize) + dungeonSpawnLocation.Z))-- so like why did maor make this use cell y size for the z???
 		-- battle setup
 		if typeOfRoom == "FightRoom" then
-			setupBattle(room, false)
+			setupBattle(room) -- removed boss, will be triggered by dialogue
 		elseif typeOfRoom == "StairsRoom" then -- more like teleporter now
 			local obelisk = game.ServerStorage.Rooms.ObeliskBlue:Clone()
 			obelisk:PivotTo(room:GetPivot() + Vector3.new(0,1,0))
@@ -349,16 +344,9 @@ local function spawnDungeon(player, floor)
 		elseif typeOfRoom == "ChestRoom" then
 			spawnChest(room, floor, "BasaltChest")
 		elseif typeOfRoom == "BossRoom" then
-			setupBattle(room, true)
 			local obelisk = game.ServerStorage.Rooms.ObeliskBlue:Clone()
 			obelisk:PivotTo(room:GetPivot() + Vector3.new(0,3,0))
-			obelisk.Touched:Connect(function(hit)
-				local plr = game.Players:GetPlayerFromCharacter(hit.Parent)
-				if plr then
-					spawnDungeon(plr, floor + 1)
-				end
-			end)
-			obelisk.Parent = room
+			obelisk.Parent = room -- reminder to like make the obelisk smt else in studio and give it dialogue
 		elseif typeOfRoom == "SpecialRoom" then -- spawn special room models
 			local pickedRoom = pickSpecialRoom(floor)
 			local setup = specialRoomSetups[pickedRoom]

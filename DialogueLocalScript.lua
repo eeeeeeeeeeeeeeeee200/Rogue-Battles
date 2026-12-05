@@ -334,7 +334,7 @@ local function displayStep(stepNumber)
 
 
 		
-		-- fast travel ORB
+		-- fast travel ORB unused for now
 		elseif currentDialogueId == "Orb" and stepNumber == 2 then
 			DialogueEvent:FireServer("Orb")
 		elseif currentDialogueId == "BeachOrb" and stepNumber == 2 then
