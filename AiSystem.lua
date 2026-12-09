@@ -176,6 +176,55 @@ function AISystem.FlameheartReanimated(battleSession, currentActor)
 	return {action = "Attack", targets = targets, info = info}
 end
 
+function.AISystem.Sariel(battleSession, currentActor)--michael fan
+    local participants = battleSession.Participants
+	local calloutTargets = {}
+	for i, v in pairs(participants) do
+		local data = require(v.InstanceData)
+		if v.Name ~= "Sariel" and v.Name ~= "Raguel" then
+			table.insert(calloutTargets, v)
+		end
+	end
+	
+	local calloutTarget = currentActor.Instance:GetAttribute("CalloutTarget")
+	--if not calloutTarget we pick one, based on totally fair math to the last player in the turn order... muhehehe
+	if not calloutTarget then
+		for i, v in pairs(calloutTargets) do
+			if v.Name == "Karli" then continue end
+			if math.Random(i, #calloutTargets) == #calloutTargets-- made it this way so like as we go through the participants it becomes more likely to be the target until its giaranteed to have one
+			currentActor:SetAttribute("calloutTarget", v) -- yeah so im thinking we keep sariel with the atribute even if hes not gonna use the move and reset it after he does try to use it yk
+			break -- almost forgot this(if i forgot to add the "break" it would break the enemy ai... so like thats cool)
+		end
+	end
+
+	local attacks = {"Callout", "DoubleSwordStrike"} -- evil fake callout
+	local pickedAttack = attacks[math.Random(1, #attacks)]
+	local target = calloutTargets[math.Random(1, #calloutTargets)]
+ -- remeber to redo this part and make it check for guard in the inbattledata.guardedby
+	if currentActor.Instance:GetAttribute("CalledOut") == true and calloutTarget then
+		pickedAttack = "GuardBreaker" -- not yet adeed imma need to make it able to unguard i guess prob special behaviour attack
+		target = calloutTarget
+		currentActor.Instance:SetAttribute("CalledOut", false)
+		currentActor.Instance:SetAttribute("CalloutTarget", nil)
+		if battleSession["Raguel"] and battleSession["Raguel"].Instance then
+			makeTextBubble(battleSession["Raguel"].Instance, "It seems that someone actually fell for that cheap trick.")
+			task.Wait(0.2)
+			makeTextBubble(currentActor.Instance, "Heh, Michael's gonna be proud!")
+		end
+	else
+	if pickedAttack == "Callout" then
+	currentActor.Instance:SetAttribute("CalledOut", true)
+	makeTextBubble(currentActor.Instance, "Hey " .. calloutTarget .. ", you better guard... because next turn you're dead!")
+	task.Wait(0.2)
+	return {action = "Wait"}
+	elseif pickedAttack == "placeholder" then
+		-- placeholder for the elseif idk bro
+	end
+end
+
+	return {action = "Attack", targets = target, info = pickedAttack}
+end
+
 function AISystem.RainMaker(battleSession, currentActor)
 	local minHealthParticipant = nil
 	local minHealth = math.huge
