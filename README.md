@@ -1,1 +1,1 @@
-Rogue Battles is a roblox turn based game 
+Rogue Battles is a turn based Roblox RPG where you fight diferent enemies and bosses with learned skills, spells, passive abilities and items, with a party or alone, exploring the archipelago and its many biomes, attempting to survive and help Aretim slay the Goddess of birth.

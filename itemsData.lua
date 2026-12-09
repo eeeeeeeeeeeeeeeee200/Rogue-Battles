@@ -311,6 +311,12 @@ function itemsData.tourmaline(instanceModel)
 	end
 end
 
+function itemsData.orbofgenesis(instanceModel)
+ local slotData = require(instanceModel.InstanceData)
+ slotData.Lives = -1
+ instanceModel:PivotTo(CFrame.new(0,0,0) -- placeholder
+end
+
 function itemsData.poweredrelic(instanceModel)
 	local instanceData = require(instanceModel.InstanceData)
 	if instanceData.CurrentBattle or instanceData.EntityType ~= "Player" then return end

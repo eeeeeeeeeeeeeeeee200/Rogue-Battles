@@ -609,20 +609,20 @@ dialogueRemote.OnServerEvent:Connect(function(player, requestType, extraArg)
 		}
 		startBattleEvent:Fire(player, battleInfo)
 	elseif requestType == "Agres_Genesis" then
-		invSystem.AddItem(player, "Orb of Genesis", 1)
+		invSystem.AddItem(player, "Orb of Genesis", 1) -- brodie fad added this and we wont use it for a bit heh...
 
     elseif requestType == "FlogesQuest" then 
         slotData.QuestProgress["Floges"] = 1
     
     elseif requestType == "FlogesSubrace" then
-        subraceSystem.ApplySubrace(slotData, "Ignited", player)
+        subraceSystem.ApplySubrace(slotData, "Ignited", player) -- fire subracw muhehehe
 		
 	elseif requestType == "DungeonLeaver" then
 		local playerParty = battleSystem.getPlayerParty(player)
 		if not playerParty then return end
 		for i, v in pairs(playerParty) do
 			if not v then continue end
-            v:PivotTo(CFrame.new(0,10,0)) -- placeholder until i go in studio and pick a position to tp to
+            v:PivotTo(CFrame.new(10,10,10)) -- placeholder until i go in studio and pick a position to tp to
 			local vSlotData = require(v:FindFirstChild("InstanceData"))
 			vSlotData.InCombat = false
 			updateUI:FireClient(slotData) -- i dont remember what i should pass to this but like walterver
@@ -630,7 +630,7 @@ dialogueRemote.OnServerEvent:Connect(function(player, requestType, extraArg)
 
 	elseif requestType == "StartLabRun" then
 		if dialogueDatas["LabRunStarted"] then
-			sendMessage(player, "There's already a party in!")
+			sendMessage(player, "Another party is inside!")
 			return
 		end
 		dialogueDatas["LabRunStarted"] = true
