@@ -12,13 +12,13 @@ local bubbleTexts = {
 }
 
 local function makeTextBubble(rig, message)
-	if not message then
-	message = bubbleTexts[rig.Name][math.random(1, #bubbleTexts[rig.Name])]
-	end
-	if not rig then return end
-	if not message then message = "It's me, flowery" end
-	textBubbleEvent:FireAllClients(rig, message)
-end
+		if not message then
+			message = bubbleTexts[rig.Name][math.random(1, #bubbleTexts[rig.Name])]
+				end
+					if not rig then return end
+						if not message then message = "It's me, flowery" end
+							textBubbleEvent:FireAllClients(rig, message)
+							end
 
 local AISystem = {}
 
@@ -197,20 +197,28 @@ function.AISystem.Sariel(battleSession, currentActor)--michael fan
 		end
 	end
 
-	local attacks = {"Callout", "DoubleSwordStrike"} -- evil fake callout
+	local attacks = {"Callout", "DoubleSwordStrike", "LightSweep"} -- evil fake callout, also lightsweep is like gabs triple sword strike with a light beam
 	local pickedAttack = attacks[math.Random(1, #attacks)]
 	local target = calloutTargets[math.Random(1, #calloutTargets)]
- -- remeber to redo this part and make it check for guard in the inbattledata.guardedby
+ -- hopeffuly it works
 	if currentActor.Instance:GetAttribute("CalledOut") == true and calloutTarget then
+		local battleData = participants[calloutTarget].InBattleData
+		if not battleData warn("no battledata found")
+		if battleData.GuardedBy then
 		pickedAttack = "GuardBreaker" -- not yet adeed imma need to make it able to unguard i guess prob special behaviour attack
+		else
+			warn("target doesnt have guardedby in the inbattledata")
+		end
 		target = calloutTarget
 		currentActor.Instance:SetAttribute("CalledOut", false)
 		currentActor.Instance:SetAttribute("CalloutTarget", nil)
-		if battleSession["Raguel"] and battleSession["Raguel"].Instance then
-			makeTextBubble(battleSession["Raguel"].Instance, "It seems that someone actually fell for that cheap trick.")
+		--this should be when guardbreaker happens actually
+		--[[if participants["Raguel"] and participants["Raguel"].Instance then
+			makeTextBubble(participants["Raguel"].Instance, "It seems that someone actually fell for that cheap trick.")
 			task.Wait(0.2)
 			makeTextBubble(currentActor.Instance, "Heh, Michael's gonna be proud!")
 		end
+		]]
 	else
 	if pickedAttack == "Callout" then
 	currentActor.Instance:SetAttribute("CalledOut", true)

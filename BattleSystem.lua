@@ -70,6 +70,16 @@ local function raycast(model)
 	end
 end
 
+local textBubbleEvent = rS.Events.TextBubbleEvent
+local function makeTextBubble(rig, message)
+if not message then
+	message = bubbleTexts[rig.Name][math.random(1, #bubbleTexts[rig.Name])]
+end
+if not rig then return end
+if not message then message = "It's me, flowery" end
+	textBubbleEvent:FireAllClients(rig, message)
+end
+
 function battleSystem.playMusicForParticipants(battleSession)
 	if not battleSession.musicName then return end
 	local participants = battleSession.Participants
@@ -1210,6 +1220,12 @@ battleSystem.AttackBehaviours = {
 		end)
 		-- seems to work
 	end,
+-- needs testing
+	["TextBubble"] = function(user, target, text)
+		if not text then warn("no text") return end
+		if not target then return end
+        makeTextBubble(target, text)
+    end,
 }
 
 return battleSystem
