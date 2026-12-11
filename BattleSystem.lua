@@ -284,13 +284,16 @@ function battleSystem.getPlayerParty(player)
 	return {player.Character}
 end
 
-function battleSystem.getEnemyParty(partyName, wayBool)
+function battleSystem.getEnemyParty(partyName, battleSession)
 	local enemies = {"party1","party2", "party3"}
-	if not wayBool then table.remove(enemies, "party3") end
-	table.remove(enemies, partyNumber)
+	if not battleSession.party3 then enemies = {"party1", "party2"} end
+	local find = table.find(enemies, partyName)
+	if find then
+	table.remove(enemies, table.find(enemies, find))
+	end
 	return enemies
 end
-
+					
 function battleSystem.setupBattle(startPlayer, battleData)
 	print("Starting battle with following info: ", battleData)
 
@@ -345,7 +348,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		CurrentTurn = 1,
 		party1 = startParty,
 		party2 = otherParty,
-		party3 = thirdParty,
+		party3 = thirdParty or {},
 		parties = partiese,
 		InactiveTurns = 0,
 		battleId = battleId,
@@ -487,7 +490,7 @@ function battleSystem.addParticipant(battleId, participantInstance, partyName)
 		BasePos = participantInstance.PrimaryPart.CFrame,
 		CurrentParty = partyName,
 		CurrentBattle = nil,
-		EnemyParty = battleSystem.getEnemyParty(partyName),
+		EnemyParty = battleSystem.getEnemyParty(partyName, battleSession),
 	}
 
 	table.insert(battleSession.Participants, participant)
@@ -1220,10 +1223,10 @@ battleSystem.AttackBehaviours = {
 		-- seems to work
 	end,
 -- needs testing
-	["TextBubble"] = function(user, target, text)
-		if not text then warn("no text") return end
+	["TextBubble"] = function(user, target, data)
+		if not data.Text then warn("no text") return end
 		if not target then return end
-        makeTextBubble(target, text)
+        makeTextBubble(user.Instance, data.Text)
     end,
 }
 

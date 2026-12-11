@@ -135,6 +135,7 @@ attacksData.Attacks = {
 	["SelfShadowSurround"] = {baseDamage = 5, scaling = 0, pierce = 100, dodgeable = false, targetNumber = 0, tp = false, element = "Darkness", effects = {{name = "Darkness", duration = 5 }}},
 	["PiercingShadow"] = {baseDamage = 6, pierce = 999, scaling = 0, dodgeable = false, element = "darkness"},
 	["SummonShadowDemons"] = {baseDamage = 0, scaling = 0, tp = false, dodgeable = false, specialBehaviour = {{type = "Summon", entity = "Summoned Shadow Demon"}, {type = "Summon", entity = "Summoned Shadow Demon" }}},
+	["GuardBreaker"] = {baseDamage = 35, scaling = 0, pierce = 999, dodgeable = false, specialBehaviour = {{type = "TextBubble"}, Text = "Can't believe you actually fell for it!"}}
 
 	--Dev specs
 	["Cataclysm"] = {baseDamage = 999, pierce = 999, tp = false, dodgeable = false, specialBehaviour = {{type = "Cutscene", time = 8, cameraPos = Vector3.new(5,80,120)}}},

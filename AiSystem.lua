@@ -24,12 +24,18 @@ local AISystem = {}
 
 function AISystem.getTarget(battleSession, currentActor)-- shouuuld work for three way battles
 	local enemiesTable = currentActor.EnemyParty
-	local enemyParty = nil
-	if #enemiesTable = 1 then
-		enemyParty = battleSession[enemiesTable[1]]
-	else -- if theres two(youre in one doesnt count)
-		local pick = math.Random(1,2)
-		enemyParty = battleSession[enemiesTable[pick]] -- picks one of the parties to attack
+	local enemyParty = {}
+	
+	for i, v in ipairs(enemiesTable) do
+		local members = battleSession[v]
+		if members then
+			for o,b in ipairs(members) do -- ob like ouroboros from hit anime loki
+				table.insert(enemyParty, b)
+			end
+	    end
+    end
+
+		
 	end
 	if #enemyParty > 0 then
 		local randomIndex = math.random(1, #enemyParty)
@@ -341,7 +347,7 @@ function AISystem.CrystalHead(currentBattle,currentActor)
 
 	-- get the participants of the enemy party
 	for _,participant in currentBattle.Participants do
-		if participant.CurrentParty == currentActor.EnemyParty then
+		if participant.CurrentParty == currentActor.EnemyParty[1] then --added a [1] here to fix cuz my changes messed it up idk
 			table.insert(enemies,participant)
 		end
 	end
