@@ -284,12 +284,11 @@ function battleSystem.getPlayerParty(player)
 	return {player.Character}
 end
 
-function battleSystem.getEnemyParty(partyName)
-	if partyName == "party1" then
-		return "party2"
-	else
-		return "party1"
-	end
+function battleSystem.getEnemyParty(partyName, wayBool)
+	local enemies = {"party1","party2", "party3"}
+	if not wayBool then table.remove(enemies, "party3") end
+	table.remove(enemies, partyNumber)
+	return enemies
 end
 
 function battleSystem.setupBattle(startPlayer, battleData)
@@ -306,7 +305,6 @@ function battleSystem.setupBattle(startPlayer, battleData)
 	end
 	if not battleData.party2TP then
 		local startPartyTp = battleData.party1TP or startPlayer.Character.PrimaryPart.Position
-
 		local root = startPlayer.Character.PrimaryPart
 
 		local CFrameMatrix = CFrame.fromMatrix(
@@ -347,6 +345,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		CurrentTurn = 1,
 		party1 = startParty,
 		party2 = otherParty,
+		party3 = thirdParty,
 		parties = partiese,
 		InactiveTurns = 0,
 		battleId = battleId,
