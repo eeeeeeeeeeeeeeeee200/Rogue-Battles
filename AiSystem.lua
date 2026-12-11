@@ -12,13 +12,13 @@ local bubbleTexts = {
 }
 
 local function makeTextBubble(rig, message)
-		if not message then
-			message = bubbleTexts[rig.Name][math.random(1, #bubbleTexts[rig.Name])]
-				end
-					if not rig then return end
-						if not message then message = "It's me, flowery" end
-							textBubbleEvent:FireAllClients(rig, message)
-							end
+	if not message then
+		message = bubbleTexts[rig.Name][math.random(1, #bubbleTexts[rig.Name])]
+	end
+	if not rig then return end
+	if not message then message = "It's me, flowery" end
+		textBubbleEvent:FireAllClients(rig, message)
+end
 
 local AISystem = {}
 
