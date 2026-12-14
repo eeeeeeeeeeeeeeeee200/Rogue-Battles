@@ -72,11 +72,8 @@ end
 
 local textBubbleEvent = rS.Events.TextBubbleEvent
 local function makeTextBubble(rig, message)
-if not message then
-	message = bubbleTexts[rig.Name][math.random(1, #bubbleTexts[rig.Name])]
-end
-if not rig then return end
-if not message then message = "It's me, flowery" end
+	if not rig then return end
+	if not message then message = "Default message!!!!!" end
 	textBubbleEvent:FireAllClients(rig, message)
 end
 
@@ -289,11 +286,11 @@ function battleSystem.getEnemyParty(partyName, battleSession)
 	if not battleSession.party3 then enemies = {"party1", "party2"} end
 	local find = table.find(enemies, partyName)
 	if find then
-	table.remove(enemies, table.find(enemies, find))
+		table.remove(enemies, table.find(enemies, find))
 	end
 	return enemies
 end
-					
+
 function battleSystem.setupBattle(startPlayer, battleData)
 	print("Starting battle with following info: ", battleData)
 
@@ -301,7 +298,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 	local battleId = "Battle_" .. startPlayer.UserId
 
 	local otherParty = battleData.otherParty
-	local party3 = battleData.thirdParty
+	local thirdParty = battleData.thirdParty
 	if not otherParty or #otherParty == 0 then
 		otherParty = {battleSystem.createEnemy("WaterElemental")}
 		battleData.otherParty = otherParty
@@ -335,13 +332,17 @@ function battleSystem.setupBattle(startPlayer, battleData)
 	local thirdPartyTp = nil
 	local thirdPartyOffset = nil
 	local thirdPartyLookAt = nil
-	if party3 then
+
+	local startPartyTp = battleData.party1TP or startParty[1].PrimaryPart.Position
+	local otherPartyTp = battleData.party2TP or otherParty[1].PrimaryPart.Position
+
+	if thirdParty then
 		partiese = {"party1", "party2", "party3"}
 		thirdPartyTp = battleData.party3TP or thirdParty[1].PrimaryPart.Position
-        thirdPartyOffset = -((#thirdParty - 1) * 5)/2
-        thirdPartyLookAt = CFrame.lookAt(thirdPartyTp, startPartyTp).Rotation
+		thirdPartyOffset = -((#thirdParty - 1) * 5)/2
+		thirdPartyLookAt = CFrame.lookAt(thirdPartyTp, startPartyTp).Rotation
 	end
-    
+
 	local battleSession = {
 		battleData = battleData,
 		Participants = {},
@@ -358,10 +359,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		startPlayer = startPlayer,
 	}
 	battleSystem.onGoingBattles[battleId] = battleSession
-
-	local startPartyTp = battleData.party1TP or startParty[1].PrimaryPart.Position
-	local otherPartyTp = battleData.party2TP or otherParty[1].PrimaryPart.Position
-
+	
 	local startPartyOffset = -((#startParty - 1) * 5)/2
 	local otherPartyOffset = -((#otherParty - 1) * 5)/2
 
@@ -402,23 +400,23 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		end
 		battleSystem.addParticipant(battleId, participant, "party2")
 	end
-if party3 then -- hooopefully thingalings here work
-	for i, participant in ipairs(thirdParty) do -- copy paste sucks in codespace and i wasnt writting allat so ill fix formatting on pc
+	if thirdParty then -- hooopefully thingalings here work
+		for i, participant in ipairs(thirdParty) do -- copy paste sucks in codespace and i wasnt writting allat so ill fix formatting on pc
 			if type(participant) == "string" then
-			participant = battleSystem.createEnemy(participant)
+				participant = battleSystem.createEnemy(participant)
 			end
 
-		local participantData = require(participant.InstanceData)
-		if not participantData or participantData.CurrentBattle then continue end
-		local xOffset = thirdPartyOffset + (i - 1) * 5
-		local newCFrame = CFrame.new(thirdPartyTp) * thirdPartyLookAt * CFrame.new(xOffset, 0, 0)
-		local newPos = newCFrame.Position
-		local _, yRotation, zRotation = newCFrame:ToOrientation()
-	    participant:PivotTo(CFrame.new(newPos) * CFrame.Angles(0, yRotation, zRotation))
-	    if not battleData.party3TP then
-		     raycast(participant)
-	    end
-		battleSystem.addParticipant(battleId, participant, "party3")
+			local participantData = require(participant.InstanceData)
+			if not participantData or participantData.CurrentBattle then continue end
+			local xOffset = thirdPartyOffset + (i - 1) * 5
+			local newCFrame = CFrame.new(thirdPartyTp) * thirdPartyLookAt * CFrame.new(xOffset, 0, 0)
+			local newPos = newCFrame.Position
+			local _, yRotation, zRotation = newCFrame:ToOrientation()
+			participant:PivotTo(CFrame.new(newPos) * CFrame.Angles(0, yRotation, zRotation))
+			if not battleData.party3TP then
+				raycast(participant)
+			end
+			battleSystem.addParticipant(battleId, participant, "party3")
 		end
 	end
 	if battleData.onBattleStart then battleData.onBattleStart(battleSession) end
@@ -771,7 +769,7 @@ function battleSystem.damageInstance(defender, damage, attackerInstance)
 	end
 	visualSystem.showDamageText(defenderInstance.PrimaryPart, damage)
 	defenderData.Health = math.clamp(defenderData.Health - damage, 0, defenderData.MaxHealth)
-    defenderData.Energy -= 1 -- needs to account for energy shield, rn just removes 1
+	defenderData.Energy -= 1 -- needs to account for energy shield, rn just removes 1
 	battleSystem.triggerPaEfOfType(finalDefender, "onDeath") -- passives themselves check if you have 0 hp before trying anything, so we can run this anyways i think
 
 
@@ -1222,12 +1220,12 @@ battleSystem.AttackBehaviours = {
 		end)
 		-- seems to work
 	end,
--- needs testing
+	-- needs testing
 	["TextBubble"] = function(user, target, data)
 		if not data.Text then warn("no text") return end
 		if not target then return end
-        makeTextBubble(user.Instance, data.Text)
-    end,
+		makeTextBubble(user.Instance, data.Text)
+	end,
 }
 
 return battleSystem

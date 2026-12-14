@@ -312,9 +312,9 @@ function itemsData.tourmaline(instanceModel)
 end
 
 function itemsData.orbofgenesis(instanceModel)
- local slotData = require(instanceModel.InstanceData)
- slotData.Lives = -1
- instanceModel:PivotTo(CFrame.new(0,0,0) -- placeholder
+	local slotData = require(instanceModel.InstanceData)
+	slotData.Lives = -1
+	instanceModel:PivotTo(CFrame.new(0,0,0)) -- placeholder
 end
 
 function itemsData.poweredrelic(instanceModel)
