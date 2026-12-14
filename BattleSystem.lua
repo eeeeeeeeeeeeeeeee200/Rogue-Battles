@@ -741,12 +741,18 @@ end
 function battleSystem.damageInstance(defender, damage, attackerInstance)
 	if not defender or defender.CurrentBattle then return end
 
-	local finalDefender = defender
+	local finalDefender = defender-- why do we do this twice actually? im commenting this out and testing it later without it
+	--cause like we do this twice for no reason
+
+
+
 	-- since this doesnt have attackData and only damage this seems to not be possible without some refactoring, should be fine..
 	-- local selfAttack = attackData.targetNumber == 0 or attacker == defender
-	if defender.InBattleData.GuardedBy ~= nil then -- and not selfAttack then  EXTRA FIXED GUARD NOT WORKING!!!!!!!!!!
-		finalDefender = defender.InBattleData.GuardedBy -- like bro it checked inbattledata here correctly but not for the if defender.guardedby :Sob: 
-	end
+	--[[if defender.InBattleData.GuardedBy ~= nil then -- and not selfAttack then  EXTRA FIXED GUARD NOT WORKING!!!!!!!!!!
+		if defender.InBattleData.GuardedBy.InBattleData.IsGuarding then -- if the person youre being guarded by isnt IsGuarding then no guard heh... sounded better than making guardbreak some other way i think.
+		finalDefender = defender.InBattleData.GuardedBy -- like bro it checked inbattledata here correctly but not for the if defender.guardedby :Sob:
+		end
+	end]] -- i actually dont know why we have this run again after this is already called with final defender from attackaction
 
 	local defenderInstance = finalDefender.Instance
 	local defenderInstanceData = defenderInstance:FindFirstChild("InstanceData")
@@ -769,8 +775,11 @@ function battleSystem.damageInstance(defender, damage, attackerInstance)
 	end
 	visualSystem.showDamageText(defenderInstance.PrimaryPart, damage)
 	defenderData.Health = math.clamp(defenderData.Health - damage, 0, defenderData.MaxHealth)
-	defenderData.Energy -= 1 -- needs to account for energy shield, rn just removes 1
-	battleSystem.triggerPaEfOfType(finalDefender, "onDeath") -- passives themselves check if you have 0 hp before trying anything, so we can run this anyways i think
+	local shield = defenderData.EnergyShield or 0 -- 1 level is 25% shield
+	if math.random(1, 100) > energyShield * 25 then -- so like if the rng is more than you have of shield then you lose energy
+	defenderData.Energy -= 1
+	end
+	battleSystem.triggerPaEfOfType(finalDefender, "onDeath") -- passives themselves check if you have 0 hp before trying anything, so we can run this always i think
 
 
 	if defenderData.EntityType ~= "Player" then
@@ -861,8 +870,10 @@ function battleSystem.AttackAction(attacker, defender, attackNameSpaced)
 	end
 
 	local finalDefender = defender
-	if defender.InBattleData.GuardedBy ~= nil and not selfAttack then
+	if defender.InBattleData.GuardedBy ~= nil and not selfAttack and not attackData.BypassGuard then -- added bypassguard, if true it skips this
+		if defender.InBattleData.GuardedBy.InBattleData.IsGuarding then
 		finalDefender = defender.InBattleData.GuardedBy
+		end
 	end
 
 	local defenderInstance = finalDefender.Instance
@@ -1222,10 +1233,25 @@ battleSystem.AttackBehaviours = {
 	end,
 	-- needs testing
 	["TextBubble"] = function(user, target, data)
-		if not data.Text then warn("no text") return end
+		if not data.Text then warn("no text found") return end
 		if not target then return end
+		local rng = data.Chance or 100
+		if math.random(1, 100) <= rng then -- so like if the random numer is less or equal to the chance it does the talking
 		makeTextBubble(user.Instance, data.Text)
+		end
 	end,
+
+	["GuardBreak"] = function(user, target, data) -- not sure if this happens before it gets hit by guard...
+		if not target then return end
+		local battleData = require(target.InBattleData)
+		if not battleData then return end
+		if not battleData.IsGuarding then return end
+		battleData.IsGuarding = nil -- works to unguard because of my change to the final defender thing, or so i hope
+		local currentAnimator = target.Instance.Humanoid.Animator
+		visualSystem.clearAllAnimations(currentAnimator) -- reset anim
+		target.Instance:PivotTo(target.BasePos)-- to move em back
+	end,
+
 }
 
 return battleSystem

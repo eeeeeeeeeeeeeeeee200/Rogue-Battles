@@ -15,8 +15,8 @@ onBattleStart (chr), triggers at the start of a battle (and persumably upon join
 onBattleEnd triggers when battle ends, what else?
 onDeath triggers on death 
 on[state] (chr), triggers upon being attacked... could probably do with having an input for the attacker and the damage
-onDamaged (chr), triggers upon taking damage, could really do with having an input for the attacker and damage taken
-onDamage (chr), triggers upon dealing damage, 
+onDamaged (chr, damage), triggers upon taking damage, could really do with having an input for the attacker and damage taken
+onDamage (chr, damage), triggers upon dealing damage, 
 onStatChange (chr, effect?), triggers at the start of a turn for each effect on the character, triggers irregardless of if the status itself is StatChange
 on[Action] (chr), triggers upon the character using [Action], this is,, interesting and ill have to read more to grasp it, maybe add some additional inputs, maybe.
 on[Element][Attack/Damage] (chr), triggers upon the character either attacking with an element or taking damage from an element, regardless of dodge state (so maybe add that), could do with an input for the other chr maybe
@@ -260,6 +260,11 @@ passivesData.KarliRevive = {type = "onDeath", passiveFunction = function(bearer)
 		bearerData.Defence = 0
 		bearerData.Damage = 11
 	end
+end,}
+
+passivesData.LightRegeneration = {type = "onDamaged", passiveFunction = function(bearer)
+	-- heal dmg taken previously
+		effectBindable:Invoke(bearer.Instance, "addEffect", {name = "LightRegenerationStacks", duration = damage * 0.1})-- stores 10% of damage you take for later
 end,}
 
 return passivesData

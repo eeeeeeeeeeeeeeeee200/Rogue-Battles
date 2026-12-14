@@ -208,7 +208,7 @@ function AISystem.Sariel(battleSession, currentActor)--michael fan
 		end
 	end
 
-	local attacks = {"Callout", "DoubleSwordStrike", "LightSweep"} -- evil fake callout, also lightsweep is like gabs triple sword strike with a light beam
+	local attacks = {"Callout", "DoubleSwordStrike"} -- evil fake callout, also lightsweep is like gabs triple sword strike with a light beam
 	local pickedAttack = attacks[math.random(1, #attacks)]
 	local target = calloutTargets[math.random(1, #calloutTargets)]
 	-- hopeffuly it works
@@ -216,7 +216,7 @@ function AISystem.Sariel(battleSession, currentActor)--michael fan
 		local battleData = participants[calloutTarget].InBattleData
 		if not battleData then warn("no battledata found") return end
 			if battleData.GuardedBy then
-				pickedAttack = "GuardBreaker" -- not yet adeed imma need to make it able to unguard i guess prob special behaviour attack
+				pickedAttack = "GuardBreaker" -- not yet added imma need to make it able to unguard i guess prob special behaviour attack
 			else
 				warn("target doesnt have guardedby in the inbattledata")
 			end
