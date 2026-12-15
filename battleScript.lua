@@ -106,6 +106,12 @@ local function runBattle(startPlayer, battleData)
 		end
 		local isStunned = currentActorBattleData.Effects["Stun"] and #currentActorBattleData.Effects["Stun"] > 0
 		
+		for i, v in ipairs(currentActorData.CombatPassives) do -- stun imune, not sure if i can just do passives.stunimune but anyways
+			if v == "StunImune" then
+				isStunned = false
+				break
+			end
+		end
 		-- Get CurrentActor Action
 		local turnCounter = 0
 		while turnCounter < currentActorBattleData.Turns do

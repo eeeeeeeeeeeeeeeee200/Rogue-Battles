@@ -28,6 +28,7 @@ local passivesData = {}
 
 -- Combat Passives
 passivesData.Default = {type = "passive"}
+passivesData.StunImune = {tyoe = "passive"}
 
 -- hi make absolutely sure you dont reset the revives table and dont forget to check if they actually have 0 hp
 -- also i totally thought the code instantly killed you if you had 0 health but apparently the code lets you do this in time before doing it
@@ -129,6 +130,27 @@ passivesData.Energetic = {type = "onBattleStart", passiveFunction = function(bea
 	local bearerStats = require(bearer.Instance.InstanceData)
 
 	bearerStats.Energy = math.min(bearerStats.Energy + 1, bearerStats.MaxEnergy)
+end}
+
+passivesData.BlazeBlast = {type = "onDamage", passiveFunction = function(bearer, defender, damage)-- deal extra tick of damage to target if theire on fire
+	local effect = effectBindable:Invoke(bearer.Instance, "findEffect", "Fire")
+	if effect and effect.Duration > 0 then
+		local extraDmg = damage * 0.35 --35% of the original dmg
+		damageEvent:Fire(defender.Instance, extraDmg)
+	end
+end}
+
+passivesData.ForeverBurn = {type = "onTurn", passiveFunction = function(bearer)
+	local effect = effectBindable:Invoke(bearer.Instance, "findEffect", "Fire")
+	if effect and effect.Duration then
+		effectBindable:Invoke(bearer.Instance, "addEffect", {name = "Fire", duration = -effect.duration + 2}) -- reset fire to 2 always
+	end
+end}
+
+passivesData.FireAttacks = {type = "onDamage", passiveFunction = function(bearer, defender, damage)
+	if damage >= 10 then
+		effectBindable:Invoke(defender.Instance, "addEffect", {name = "Fire", duration = 1 + math.floor(((damage / 10) / 2))})
+	end
 end}
 
 passivesData.AdvancedCharge = {type = "onCharge", passiveFunction = function(bearer)

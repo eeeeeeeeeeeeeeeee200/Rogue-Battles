@@ -36,7 +36,7 @@ effectsData.Fire = {type = "onTurn", effectFunction = function(bearer, effectDat
 			return
 		end
 	end
-	local damage = bearerStats.Race ~= "Fireborn" and (3 + effectData.duration) or 0
+	local damage = (3 + effectData.duration) or 0
 	damageEvent:Fire(bearer.Instance, damage)
 end}
 
@@ -438,7 +438,7 @@ effectsData.LightRegenerationStacks = {type = "onTurn", effectFunction = functio
 
     if turnCounter >= 3 then
         local heal = effectData.Duration
-        damageEvent:Fire(bearer.Instance, -heal) -- healing!!!!!
+        damageEvent:Fire(bearer.Instance, math.ceil(-heal * 0.3)) -- healing!!!!! heals a third of dmg taken rounded up, store 100 dmg, heal 30
         turnCounter = 0
         effectData.Duration = 0
     end

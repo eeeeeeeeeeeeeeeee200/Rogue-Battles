@@ -154,14 +154,10 @@ function AISystem.Karli(battleSession, currentActor)
 	local currentactorBattleData = currentActor.InBattleData
 	if not currentactorBattleData.Revives then currentactorBattleData.Revives = {KarliRevives = 3,} end
 	local revivesLeft = currentactorBattleData.Revives.KarliRevives or 3
+	local attacks = {"Struggle", "HalberdSlam", "HalberdSlash", "AxeBarrage"} -- remmeber to make struggle an extra turn move and set that it was used
 
-	local attacksPerRevives = {
-		[0] = {"HammerCrush"},
-		[1] = {"HammerBlitz"}, 
-		[2] = {"HammerBash","DefenceSacrifice"},
-	}
 
-	info = attacksPerRevives[revivesLeft][math.random(1, #attacksPerRevives[revivesLeft])]
+	info = attacks[math.random(1,#attacks)]
 	print(info)
 
 	return {action = "Attack", info = "Punch"}
@@ -223,13 +219,6 @@ function AISystem.Sariel(battleSession, currentActor)--michael fan
 			target = calloutTarget
 			currentActor.Instance:SetAttribute("CalledOut", false)
 			currentActor.Instance:SetAttribute("CalloutTarget", nil)
-			--this should be when guardbreaker happens actually
-		--[[if participants["Raguel"] and participants["Raguel"].Instance then
-			makeTextBubble(participants["Raguel"].Instance, "It seems that someone actually fell for that cheap trick.")
-			task.Wait(0.2)
-			makeTextBubble(currentActor.Instance, "Heh, Michael's gonna be proud!")
-		end
-		]]
 	else
 		if pickedAttack == "Callout" then
 			currentActor.Instance:SetAttribute("CalledOut", true)
@@ -244,9 +233,26 @@ function AISystem.Sariel(battleSession, currentActor)--michael fan
 	return {action = "Attack", targets = target, info = pickedAttack}
 end
 
+function AISystem.Raguel(battleSession, currentActor) -- hmm how do i make fight end eventually...
+	local target = nil
+
+	local attacks = {"TripleLightSlash", "SwordOfLight"} -- sword of light is how im calling the arch gab thrust between you
+	local pickedAttack = attacks[math.random(1,#attacks)]
+
+	local nonAngelTargets = {}
+	for i, v in pairs(participants) do
+		local data = require(v.InstanceData)
+		if v.Name ~= "Sariel" and v.Name ~= "Raguel" then
+			table.insert(nonAngelTargets, v)
+		end
+	end
+	target = nonAngelTargets[math.random(1, #nonAngelTargets)]
+	
+
+	return {action = "Attack", targets = target, info = pickedAttack}
+end
+
 function AISystem.RainMaker(battleSession, currentActor)
-	local minHealthParticipant = nil
-	local minHealth = math.huge
 
 	local action = "Attack"
 	local attack = "LightningCast"
