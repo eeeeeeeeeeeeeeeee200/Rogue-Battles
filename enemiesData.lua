@@ -6,21 +6,21 @@ local EnemiesModule = {}
 EnemiesModule.EnemyTemplate = {
 	Health = 20,
 	MaxHealth = 20,
-	
+
 	Energy = 0,
 	MaxEnergy = 6,
-	
+
 	Speed = 1,
 	Damage = 1,
 	Defence = 0,
-	
+
 	MagicPower = 0,
 	DamageMulti = 1,
 	DamageReduc = 1,
-	
+
 	ElementalMulti = {},
 	ElementalRes = {},
-	
+
 	Attacks = {"Punch"},
 	CombatPassives = {},
 	Weapons = {"None", "None", "None"},
@@ -39,7 +39,7 @@ function EnemiesModule.CreateEnemy(stats)
 		end
 	end
 	newEnemyProfile.Health = newEnemyProfile.MaxHealth
-	
+
 	return newEnemy
 end
 
@@ -81,7 +81,7 @@ EnemiesModule.EnemiesList = {
 		Speed = 1,
 		Attacks = {"Fire Punch", "Beast Smash"},
 	}),
-	
+
 	["Slundra"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 50,
 		Damage = 4,
@@ -89,7 +89,7 @@ EnemiesModule.EnemiesList = {
 		Speed = 4,
 		Attacks = {"Poison Spit"},
 	}),
-	
+
 	["Corrupted Leaf Elemental"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 45,
 		Damage = 4,
@@ -98,7 +98,7 @@ EnemiesModule.EnemiesList = {
 		Attacks = {"Vine Slap", "Self Heal"},
 		CombatPassives = {"JungleBlessing"}
 	}),
-	
+
 	["Soul Mech"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 70,
 		Damage = 5,
@@ -114,7 +114,7 @@ EnemiesModule.EnemiesList = {
 		Attacks = {"Light Orb"},
 		MaxHealth = 10
 	}),
-	
+
 	["Duster"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 100,
 		Speed = 5,
@@ -123,17 +123,17 @@ EnemiesModule.EnemiesList = {
 		Attacks = {"Beast Smash"},
 		CombatPassives = {"IndomitableHumanSpirit", "StunImune"},
 	}),
-	
+
 	["Karli"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 250,
 		Speed = 12,
 		Damage = 16,
 		Defence = 10,
 		Attacks = {"Punch"},
-        DamageRes = 0.85,
+		DamageRes = 0.85,
 		CombatPassives = {"KarliRevive", "StunImune", "BlazeBlast", "FireAttacks", "ForeverBurn"}, -- deal dmg to fire guys
 	}),
-	
+
 	["Crystalized Ember"] = EnemiesModule.CreateEnemy({
 		Speed = 5,
 		Damage = 4,
@@ -142,7 +142,7 @@ EnemiesModule.EnemiesList = {
 		MaxHealth = 30,
 		CombatPassives = {"FireProof", "FireEnhancement", "AdvancedCharge"},
 	}),
-	
+
 	["Flameheart Reanimated"] = EnemiesModule.CreateEnemy({
 		Speed = 2,
 		Damage = 6,
@@ -151,7 +151,7 @@ EnemiesModule.EnemiesList = {
 		MaxHealth = 60,
 		CombatPassives = {"FireProof", "FireEnhancement", "StunImune"}, -- no longer missing stun imune will not add later, guard the embers
 	}),
-	
+
 	["Fire Sprite"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 50,
 		Speed = -999,
@@ -160,7 +160,7 @@ EnemiesModule.EnemiesList = {
 		Attacks = {"Detonate"},
 		CombatPassives = {"FireProof", "FireEnhancement", "AdvancedCharge"},
 	}),
-	
+
 	["Dummy"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 10000,
 		Speed = -999,
@@ -168,7 +168,7 @@ EnemiesModule.EnemiesList = {
 		Defence = 0,
 		Attacks = {"Punch"},
 	}),
-	
+
 	["Dummy Gabriel"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 50,
 		Speed = -999,
@@ -176,7 +176,7 @@ EnemiesModule.EnemiesList = {
 		Defence = 0,
 		Attacks = {"Punch"},
 	}),
-	
+
 	["Forest Spirit"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 50,
 		Speed = 7,
@@ -186,7 +186,7 @@ EnemiesModule.EnemiesList = {
 		CombatPassives = {"Energetic", "Advanced Charge", "Photosynthesis"},
 		ElementalRes = {water = 0.5, fire = 1.5}
 	}),
-	
+
 	["Anneliese"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 175,
 		Speed = 10,
@@ -197,7 +197,7 @@ EnemiesModule.EnemiesList = {
 		ElementalRes = {wind = 0.8},
 		DamageRes = 0.95,
 	}),
-	
+
 	["Agres"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 300,
 		Speed = 7,
@@ -206,7 +206,7 @@ EnemiesModule.EnemiesList = {
 		Attacks = {"Punch",},
 		CombatPassives = {"DemonicRegeneration", "StunImune"},
 	}),
-	
+
 	["Crystal Head"] = EnemiesModule.CreateEnemy({
 		MaxHealth = 75,
 		Speed = 6,
@@ -216,25 +216,25 @@ EnemiesModule.EnemiesList = {
 		CombatPassives = {},
 	}),
 
-    ["Raguel"] = EnemiesModule.CreateEnemy({
-        MaxHealth = 600,
-        Speed = 7,
-        Damage = 7.
-        Defence = 10,
-        Attacks = "Punch",
-        DamageRes = 0.9,
-        CombatPassives = {"LightRegeneration", "StunImune"}
-    }),
+	["Raguel"] = EnemiesModule.CreateEnemy({
+		MaxHealth = 600,
+		Speed = 7,
+		Damage = 7,
+		Defence = 10,
+		Attacks = "Punch",
+		DamageRes = 0.9,
+		CombatPassives = {"LightRegeneration", "StunImune"}
+	}),
 
-      ["Sariel"] = EnemiesModule.CreateEnemy({
-        MaxHealth = 500,
-        Speed = 12,
-        Damage = 11.
-        Defence = 5,
-        Attacks = "Punch",
-        DamageRes = 0.8,
-        CombatPassives = {"StunImune"}
-    }),
+	["Sariel"] = EnemiesModule.CreateEnemy({
+		MaxHealth = 500,
+		Speed = 12,
+		Damage = 11,
+		Defence = 5,
+		Attacks = "Punch",
+		DamageRes = 0.8,
+		CombatPassives = {"StunImune"}
+	}),
 
 }
 

@@ -359,7 +359,7 @@ function battleSystem.setupBattle(startPlayer, battleData)
 		startPlayer = startPlayer,
 	}
 	battleSystem.onGoingBattles[battleId] = battleSession
-	
+
 	local startPartyOffset = -((#startParty - 1) * 5)/2
 	local otherPartyOffset = -((#otherParty - 1) * 5)/2
 
@@ -776,8 +776,8 @@ function battleSystem.damageInstance(defender, damage, attackerInstance)
 	visualSystem.showDamageText(defenderInstance.PrimaryPart, damage)
 	defenderData.Health = math.clamp(defenderData.Health - damage, 0, defenderData.MaxHealth)
 	local shield = defenderData.EnergyShield or 0 -- 1 level is 25% shield
-	if math.random(1, 100) > energyShield * 25 then -- so like if the rng is more than you have of shield then you lose energy
-	defenderData.Energy -= 1
+	if math.random(1, 100) > shield * 25 then -- so like if the rng is more than you have of shield then you lose energy
+		defenderData.Energy -= 1
 	end
 	battleSystem.triggerPaEfOfType(finalDefender, "onDeath") -- passives themselves check if you have 0 hp before trying anything, so we can run this always i think
 
@@ -872,7 +872,7 @@ function battleSystem.AttackAction(attacker, defender, attackNameSpaced)
 	local finalDefender = defender
 	if defender.InBattleData.GuardedBy ~= nil and not selfAttack and not attackData.BypassGuard then -- added bypassguard, if true it skips this
 		if defender.InBattleData.GuardedBy.InBattleData.IsGuarding then
-		finalDefender = defender.InBattleData.GuardedBy
+			finalDefender = defender.InBattleData.GuardedBy
 		end
 	end
 
@@ -1237,7 +1237,7 @@ battleSystem.AttackBehaviours = {
 		if not target then return end
 		local rng = data.Chance or 100
 		if math.random(1, 100) <= rng then -- so like if the random numer is less or equal to the chance it does the talking
-		makeTextBubble(user.Instance, data.Text)
+			makeTextBubble(user.Instance, data.Text)
 		end
 	end,
 

@@ -138,11 +138,11 @@ attacksData.Attacks = {
 	["SummonShadowDemons"] = {baseDamage = 0, scaling = 0, tp = false, dodgeable = false, specialBehaviour = {{type = "Summon", entity = "Summoned Shadow Demon"}, {type = "Summon", entity = "Summoned Shadow Demon" }}},
 	["GuardBreaker"] = {baseDamage = 35, scaling = 0, pierce = 999, dodgeable = false, weapon = "Sword", specialBehaviour = {{type = "TextBubble", Text = "Can't believe you actually fell for it!", Chance = 100}, {type = "GuardBreak"}}},
 	["DoubleSwordStrike"] = {baseDamage = 13, scaling = 1, pierce = 6, weapon = "Sword", element = "light", minigameDifficulty = 4},
-	["TripleLightSlash"] = {baseDamage = 7, scaling 1.5, pierce = 3, weapon = "Sword" ticks = 3, element = "light", dodgeable = false, blockable = true}
+	["TripleLightSlash"] = {baseDamage = 7, scaling = 1.5, pierce = 3, weapon = "Sword", ticks = 3, element = "light", dodgeable = false, blockable = true},
 	["Struggle"] = {baseDamage = 10, scaling = 1.75, pierce = 8, element = "Fire", specialBehaviour = {{type = "ExtraTurn"}}},
 	["HalberdSlam"] = {baseDamage = 12, scaling = 2.25, pierce = 8, element = "Fire"},
 	["HalberdSlash"] = {baseDamage = 12, scaling = 5, pierce = 2, element = "Fire"},
-	["AxeBarrage"] = {baseDamage = 12, scaling = 2.25, pierce = 8, element = "Fire", dodgeable = false, blockable = true,},
+	["AxeBarrage"] = {baseDamage = 12, scaling = 2.25, pierce = 8, element = "Fire", dodgeable = false, blockable = true},
 
 	--Dev specs
 	["Cataclysm"] = {baseDamage = 999, pierce = 999, tp = false, dodgeable = false, bypassGuard = true, specialBehaviour = {{type = "Cutscene", time = 8, cameraPos = Vector3.new(5,80,120)}}}, -- heh

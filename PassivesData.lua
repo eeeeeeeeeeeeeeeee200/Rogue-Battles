@@ -113,18 +113,18 @@ passivesData.FireAffinity = {type = "onTurn", passiveFunction = function(bearer)
 	local bearerBattleData = bearer.InBattleData
 
 	if math.random(1.2) == 2 then effectBindable:Invoke(bearer.Instance, "addEffect", {name = "Fire", duration = 2}) end
-		local fireEffect = false
-		for _, effect in ipairs(bearerBattleData.Effects) do
-			if effect.name == "Fire" then fireEffect = effect break end
-		end
+	local fireEffect = false
+	for _, effect in ipairs(bearerBattleData.Effects) do
+		if effect.name == "Fire" then fireEffect = effect break end
+	end
 
-		if fireEffect then
-			local found = effectBindable:Invoke(bearer.Instance, "findEffect", "FireAffinity")
+	if fireEffect then
+		local found = effectBindable:Invoke(bearer.Instance, "findEffect", "FireAffinity")
 
-			if found then found.duration = fireEffect.duration return end
-			effectBindable:Invoke(bearer.Instance, "addEffect", {name = "FireAffinity", duration = fireEffect.duration})
-		end
-	end}
+		if found then found.duration = fireEffect.duration return end
+		effectBindable:Invoke(bearer.Instance, "addEffect", {name = "FireAffinity", duration = fireEffect.duration})
+	end
+end}
 
 passivesData.Energetic = {type = "onBattleStart", passiveFunction = function(bearer)
 	local bearerStats = require(bearer.Instance.InstanceData)
@@ -284,9 +284,9 @@ passivesData.KarliRevive = {type = "onDeath", passiveFunction = function(bearer)
 	end
 end,}
 
-passivesData.LightRegeneration = {type = "onDamaged", passiveFunction = function(bearer)
+passivesData.LightRegeneration = {type = "onDamaged", passiveFunction = function(bearer, damage)
 	-- heal dmg taken previously
-		effectBindable:Invoke(bearer.Instance, "addEffect", {name = "LightRegenerationStacks", duration = damage * 0.1})-- stores 10% of damage you take for later
+	effectBindable:Invoke(bearer.Instance, "addEffect", {name = "LightRegenerationStacks", duration = damage * 0.1})-- stores 10% of damage you take for later
 end,}
 
 return passivesData
